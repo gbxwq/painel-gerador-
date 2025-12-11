@@ -1,0 +1,932 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"/>
+  <meta name="theme-color" content="#2b0057">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="1nxit">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>External - 1nxit</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎯</text></svg>">
+  <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎯</text></svg>">
+  <style>
+    :root {
+      --bg: #3b0b5f;       /* roxo escuro do fundo */
+      --panel: #f3e8ff;    /* painel roxo claro para contraste */
+      --accent: #8b39ff;
+      --accent-2: #6b00d9;
+      --muted: #000000;    /* textos em preto */
+      --glass: rgba(255,255,255,0.06);
+    }
+    * {
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+    /* permitir seleção dentro de controles de formulário */
+    input, textarea, select, button {
+      -webkit-user-select: text;
+      user-select: text;
+    }
+    body {
+      margin: 0;
+      background: #000; /* fundo preto para o efeito de linhas vermelhas */
+      height: 100vh;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      overflow: hidden;
+    }
+    canvas#rain {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+    .card {
+      width: 100%;
+      max-width: 420px;
+      background: rgba(0,0,0,0.45); /* transparente para mostrar fundo preto */
+      border-radius: 14px;
+      padding: 18px;
+      border: 1px solid rgba(255,40,40,0.12);
+      box-shadow: 0 12px 40px rgba(255,40,40,0.06);
+      backdrop-filter: blur(6px);
+      position: relative;
+      z-index: 2;
+      color: #fff;
+      animation: float 6s ease-in-out infinite;
+    }
+    /* modo claro quando o painel estiver aberto */
+    .panel-light .card {
+      background: #fff;
+      color: #111;
+      border: 1px solid rgba(0,0,0,0.08);
+      box-shadow: 0 10px 40px rgba(0,0,0,0.08);
+      backdrop-filter: none;
+    }
+    .panel-light .logo img { filter: none; }
+    .panel-light .small, .panel-light .small-note, .panel-light h1 { color: #222; }
+    .panel-light .fov-value { background: rgba(0,0,0,0.04); color: #111; }
+    .panel-light canvas#rain { opacity: 0.18; transition: opacity 360ms ease; pointer-events: none; }
+    .title {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      text-align: center;
+    }
+    .logo {
+      width: 88px;
+      height: 88px;
+      border-radius: 12px;
+      background: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      margin: 0 auto 6px auto;
+    }
+    .logo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      border-radius: 10px;
+    }
+    .logo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    @keyframes float {
+      0% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+      100% { transform: translateY(0); }
+    }
+    @keyframes bob {
+      0% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+      100% { transform: translateY(0); }
+    }
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.12); }
+      100% { transform: scale(1); }
+    }
+    .pulse {
+      animation-name: pulse;
+      animation-timing-function: ease-in-out;
+      animation-iteration-count: infinite;
+      animation-duration: 1s;
+    }
+    h1 {
+      margin: 0;
+      font-size: 18px;
+      color: #ffdede;
+    }
+    p.small {
+      margin: 6px 0 14px 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .login-row {
+      margin-top: 10px;
+    }
+    input[type="password"] {
+      width: 100%;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(107,0,217,0.12);
+      background: var(--glass);
+      color: var(--muted);
+      outline: none;
+      font-size: 16px;
+    }
+    button.primary {
+      width: 100%;
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 10px;
+      border: none;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      color: #fff;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 16px;
+    }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .tab {
+      flex: 1;
+      padding: 10px;
+      border-radius: 10px;
+      text-align: center;
+      background: rgba(0,0,0,0.04);
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--muted);
+      border: 1px solid transparent;
+    }
+    .tab.active {
+      background: linear-gradient(90deg, rgba(139,57,255,0.12), rgba(107,0,217,0.08));
+      border-color: rgba(107,0,217,0.18);
+      color: var(--muted);
+    }
+    .tab i {
+      margin-right: 6px;
+    }
+    .panel-content {
+      margin-top: 14px;
+    }
+    .option {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+      background: rgba(0,0,0,0.02);
+      border: 1px solid rgba(0,0,0,0.04);
+    }
+    .option-control {
+      display: none;
+      margin-top: 8px;
+      gap: 8px;
+      align-items: center;
+      width: 100%;
+    }
+    .option-control input[type="range"] {
+      flex: 1;
+    }
+    .option-control .range-value {
+      min-width: 30px;
+      text-align: center;
+      font-weight: 700;
+      color: var(--muted);
+      background: rgba(0,0,0,0.04);
+      padding: 4px 6px;
+      border-radius: 6px;
+      font-size: 12px;
+    }
+    .option label {
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .emoji {
+      margin-right: 8px;
+      font-size: 16px;
+      display: inline-block;
+      vertical-align: middle;
+      transition: transform 180ms ease, filter 180ms ease, opacity 180ms ease;
+      transform-origin: center center;
+      will-change: transform, filter, opacity;
+    }
+
+    .primary.login {
+      animation: bob 2.2s ease-in-out infinite;
+      box-shadow: 0 10px 30px rgba(107,0,217,0.12);
+    }
+    .switch {
+      width: 40px;
+      height: 24px;
+      border-radius: 12px;
+      background: rgba(0,0,0,0.06);
+      position: relative;
+      outline: none;
+    }
+    .switch .knob {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #fff;
+      transition: all .18s ease;
+    }
+    .switch.on {
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    }
+    .switch.on .knob {
+      left: 19px;
+      background: #fff;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    }
+    .switch:focus {
+      box-shadow: 0 0 0 3px rgba(107,0,217,0.12);
+    }
+    .inject-wrap {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .notify {
+      display: none;
+      text-align: center;
+      padding: 10px;
+      border-radius: 8px;
+      background: rgba(0,0,0,0.06);
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .copyright {
+      margin-top: 12px;
+      font-size: 12px;
+      color: var(--muted);
+      text-align: center;
+    }
+    .small-note {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+    .fov-container {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+    }
+    .fov-slider {
+      flex: 1;
+    }
+    .fov-value {
+      min-width: 50px;
+      text-align: center;
+      font-weight: 700;
+      color: var(--muted);
+      background: rgba(0,0,0,0.04);
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+    }
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+</head>
+<body>
+<canvas id="rain"></canvas>
+<div class="card">
+  <div class="title">
+    <div class="logo" role="img" aria-label="Logo">
+      <img src="logo.png" alt="Logo">
+    </div>
+    <div>
+      <h1>EXTERNAL - 1nXIt</h1>
+      <p class="small">Painel Externo | Versão Mobile</p>
+    </div>
+  </div>
+
+    <div id="loginSection">
+    <div class="login-row">
+      <label for="senha">Digite a sua key para acessar:</label>
+      <input id="senha" type="password" placeholder="Key de acesso">
+    </div>
+    <button class="primary login" onclick="verificarSenha()">🔑 Logar</button>
+    <p class="small small-note">COMPRE KEY COM: <strong>@1nXit</strong></p>
+  </div>
+
+  <div id="painel" style="display:none;">
+    <div class="tabs">
+      <div id="tab1" class="tab active" onclick="setTab(1)"><i class="fas fa-crosshairs"></i></div>
+      <div id="tab2" class="tab" onclick="setTab(2)"><i class="fas fa-cog"></i></div>
+      <div id="tab3" class="tab" onclick="setTab(3)"><i class="fas fa-bullseye"></i></div>
+      <div id="tab4" class="tab" onclick="setTab(4)"><i class="fas fa-mobile-alt"></i></div>
+    </div>
+
+    <div id="content" class="panel-content">
+      <div id="content1">
+        <div class="option">
+          <label><span class="emoji">🎯</span>Aimbot Rage</label>
+          <div class="switch" id="swAimbot" onclick="toggle('swAimbot')"><div class="knob"></div></div>
+        </div>
+        <div class="option">
+          <label><span class="emoji">🎯</span>Precisão Full</label>
+          <div class="switch" id="swNeck" onclick="toggle('swNeck')"><div class="knob"></div></div>
+        </div>
+        <div class="option">
+          <label><span class="emoji" id="emojiFov">🔭</span>FOV</label>
+          <div class="fov-container">
+            <input id="fov" type="range" min="0" max="360" value="75" class="fov-slider" oninput="atualizarFOV(this.value)">
+            <span id="fovValue" class="fov-value">75°</span>
+          </div>
+        </div>
+        <div style="margin-top:8px">
+          <div class="small-note">Selecione o alvo:</div>
+          <select id="targetSelect" style="width:100%;padding:10px;border-radius:8px;background:rgba(0,0,0,0.02);border:1px dashed rgba(107,0,217,0.12);color:var(--muted);font-weight:700;font-size:14px;outline:none;">
+            <option value="head">🎯 Cabeça</option>
+            <option value="neck">🔴 Pescoço</option>
+            <option value="chest">💥 Peito</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="content2" style="display:none;">
+        <div class="option">
+            <label><span class="emoji">🔫</span>NoRecoil</label>
+            <div style="display:flex;flex-direction:column;align-items:flex-end;width:60%">
+              <div style="width:100%;display:flex;align-items:center;justify-content:flex-end;gap:8px;">
+                <div class="switch" id="swRecoil" onclick="toggle('swRecoil')"><div class="knob"></div></div>
+              </div>
+              <div class="option-control" id="ctrlRecoil">
+                <input id="recoilRange" type="range" min="0" max="10" value="5" oninput="atualizarRange('recoilRange','recoilVal')">
+                <div id="recoilVal" class="range-value">5</div>
+              </div>
+            </div>
+        </div>
+        <div class="option">
+          <label><span class="emoji">🧠</span>Facilitar acertos na cabeça</label>
+          <div style="display:flex;flex-direction:column;align-items:flex-end;width:60%">
+            <div style="width:100%;display:flex;align-items:center;justify-content:flex-end;gap:8px;">
+              <div class="switch" id="swAuto" onclick="toggle('swAuto')"><div class="knob"></div></div>
+            </div>
+            <div class="option-control" id="ctrlAuto">
+              <input id="autoRange" type="range" min="0" max="10" value="5" oninput="atualizarRange('autoRange','autoVal')">
+              <div id="autoVal" class="range-value">5</div>
+            </div>
+          </div>
+        </div>
+        <div class="option">
+          <label><span class="emoji">📈</span>Aumentar Precisão</label>
+          <div style="display:flex;flex-direction:column;align-items:flex-end;width:60%">
+            <div style="width:100%;display:flex;align-items:center;justify-content:flex-end;gap:8px;">
+              <div class="switch" id="swSens" onclick="toggle('swSens')"><div class="knob"></div></div>
+            </div>
+            <div class="option-control" id="ctrlSens">
+              <input id="sensRange" type="range" min="0" max="10" value="5" oninput="atualizarRange('sensRange','sensVal')">
+              <div id="sensVal" class="range-value">5</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="content3" style="display:none;">
+        <p style="margin:0 0 8px 0">Painel External.<br/>Feito por <strong>@Gbxwq </strong></p>
+        <p style="margin:0;font-size:13px;color:var(--muted)">Direitos autorais ©️ <strong>1nXit</strong> — Todos os direitos reservados.</p>
+        <p style="margin-top:8px;font-size:12px;color:var(--muted)">Uso apenas para demonstração. O autor não se responsabiliza por uso indevido.</p>
+      </div>
+
+      <div id="content4" style="display:none;">
+        <div class="option">
+          <label><span class="emoji">⚡</span>Otimização Gráfica</label>
+          <div style="display:flex;flex-direction:column;align-items:flex-end;width:60%">
+            <div style="width:100%;display:flex;align-items:center;justify-content:flex-end;gap:8px;">
+              <div class="switch" id="swOptimizer" onclick="toggleOptimizer()"><div class="knob"></div></div>
+            </div>
+          </div>
+        </div>
+        <p style="margin-top:12px;font-size:12px;color:var(--muted);text-align:center">Ativa otimizações específicas para seu dispositivo, melhorando performance e reduzindo lag.</p>
+      </div>
+    </div>
+
+    <div class="inject-wrap">
+      <button class="primary" onclick="confirmInject()">Injetar Funções no Jogo</button>
+      <div id="notify" class="notify">Abrindo Free Fire...</div>
+      <div class="copyright">©️ 1n Xiter</div>
+    </div>
+
+    <!-- Modal de confirmação -->
+    <div id="confirmModal" style="display:none;position:fixed;inset:0;align-items:center;justify-content:center;z-index:9999;">
+      <div style="position:absolute;inset:0;background:rgba(0,0,0,0.6);"></div>
+      <div style="position:relative;min-width:300px;max-width:520px;background:#111;color:#fff;padding:18px;border-radius:10px;box-shadow:0 10px 40px rgba(0,0,0,0.6);">
+        <h3 style="margin:0 0 8px 0">Confirmar Injeção</h3>
+        <p style="margin:0 0 12px 0;color:#ddd;font-size:13px">Revise o que será ativado e confirme.</p>
+        <div id="confirmList" style="max-height:250px;overflow:auto;margin-bottom:12px;padding:8px;background:rgba(255,255,255,0.03);border-radius:6px;color:#fff;font-size:13px"></div>
+        <div style="display:flex;gap:8px;justify-content:flex-end">
+          <button onclick="closeModal()" style="background:transparent;border:1px solid rgba(255,255,255,0.12);color:#fff;padding:8px 12px;border-radius:8px;cursor:pointer">Cancelar</button>
+          <button onclick="confirmInjection()" style="background:linear-gradient(90deg,#ff4d4d,#ff2a2a);border:none;color:#fff;padding:8px 12px;border-radius:8px;cursor:pointer">Confirmar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal de seleção de dispositivo -->
+    <div id="deviceModal" style="display:none;position:fixed;inset:0;align-items:center;justify-content:center;z-index:9999;">
+      <div style="position:absolute;inset:0;background:rgba(0,0,0,0.6);"></div>
+      <div style="position:relative;min-width:300px;max-width:380px;background:#111;color:#fff;padding:18px;border-radius:10px;box-shadow:0 10px 40px rgba(0,0,0,0.6);">
+        <h3 style="margin:0 0 12px 0">Selecionar Dispositivo</h3>
+        <p style="margin:0 0 14px 0;color:#ddd;font-size:13px">Para qual dispositivo deseja ativar a otimização?</p>
+        <div style="display:flex;gap:8px;flex-direction:column">
+          <button onclick="selectDevice('android')" style="background:linear-gradient(90deg,#3ddc84,#2daa76);border:none;color:#fff;padding:12px;border-radius:8px;cursor:pointer;font-weight:700">📱 Android</button>
+          <button onclick="selectDevice('ios')" style="background:linear-gradient(90deg,#555,#333);border:none;color:#fff;padding:12px;border-radius:8px;cursor:pointer;font-weight:700">🍎 iOS</button>
+          <button onclick="closeDeviceModal()" style="background:transparent;border:1px solid rgba(255,255,255,0.12);color:#fff;padding:10px;border-radius:8px;cursor:pointer">Cancelar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const CORRECT = "1nxit";
+  const DEV_KEY = "devtest1n"; // Key de desenvolvimento para teste no PC
+  
+  function getDeviceId() {
+    // Gera um ID único para este dispositivo baseado em UserAgent e localStorage
+    let deviceId = localStorage.getItem('deviceId');
+    if (!deviceId) {
+      deviceId = 'dev_' + Math.random().toString(36).substr(2, 9) + '_' + Date.now();
+      localStorage.setItem('deviceId', deviceId);
+    }
+    return deviceId;
+  }
+
+  function verificarSenha(){
+    const v = document.getElementById('senha').value.trim().toLowerCase();
+    
+    // Permitir a key de desenvolvimento para teste no PC
+    if (v === DEV_KEY) {
+      abrirPainel();
+      return;
+    }
+    
+    // Verificar se a key existe nas keys geradas
+    const keysGeradas = JSON.parse(localStorage.getItem('geradoreKeys')) || [];
+    const keyEncontrada = keysGeradas.find(k => k.key.toLowerCase() === v);
+    
+    if (!keyEncontrada) {
+      alert('key incorreta, tente novamente');
+      return;
+    }
+
+    // Verificar se a key já foi usada em outro dispositivo
+    const keyUsageData = JSON.parse(localStorage.getItem('keyUsageData')) || {};
+    const deviceId = getDeviceId();
+    
+    if (keyUsageData[v]) {
+      const usage = keyUsageData[v];
+      if (usage.deviceId !== deviceId) {
+        alert('❌ Esta key já foi usada em outro dispositivo!\n\nNão é permitido usar a mesma key em múltiplos dispositivos.');
+        return;
+      }
+    } else {
+      // Primeira vez usando esta key - registrar o dispositivo
+      keyUsageData[v] = {
+        deviceId: deviceId,
+        dataUso: new Date().toLocaleString('pt-BR'),
+        userAgent: navigator.userAgent.substring(0, 100)
+      };
+      localStorage.setItem('keyUsageData', JSON.stringify(keyUsageData));
+    }
+    
+    // Marcar a key como usada no gerador
+    const usedKeys = JSON.parse(localStorage.getItem('usedKeysData')) || [];
+    if (!usedKeys.includes(v)) {
+      usedKeys.push(v);
+      localStorage.setItem('usedKeysData', JSON.stringify(usedKeys));
+    }
+    
+    abrirPainel();
+  }
+
+  function abrirPainel() {
+    // Mostrar mensagem de parabéns
+    const successModal = document.createElement('div');
+    successModal.style.cssText = 'position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:10000;';
+    successModal.innerHTML = `
+      <div style="position:absolute;inset:0;background:rgba(0,0,0,0.7);"></div>
+      <div style="position:relative;min-width:320px;max-width:400px;background:#111;color:#fff;padding:24px;border-radius:12px;box-shadow:0 20px 60px rgba(255,40,40,0.2);text-align:center;animation:slideUp 400ms ease;">
+        <div style="font-size:48px;margin-bottom:12px">🎉</div>
+        <h2 style="margin:0 0 8px 0;font-size:20px">Parabéns!</h2>
+        <p style="margin:0;color:#ddd;font-size:14px;line-height:1.5">Você adquiriu o painel <strong>Auxilió</strong> da <strong>1n</strong>. Divirta-se!</p>
+      </div>
+    `;
+    document.body.appendChild(successModal);
+    
+    setTimeout(() => {
+      successModal.style.opacity = '0';
+      successModal.style.transition = 'opacity 300ms ease';
+      setTimeout(() => {
+        document.body.removeChild(successModal);
+        document.getElementById('loginSection').style.display = 'none';
+        document.getElementById('painel').style.display = 'block';
+        // Mudar para modo claro para facilitar leitura no painel
+        document.body.classList.add('panel-light');
+        // Diminuir opacidade do canvas para ainda mostrar as linhas ao fundo
+        const c = document.getElementById('rain');
+        if (c) {
+          c.style.transition = 'opacity 360ms ease';
+          c.style.opacity = '0.18';
+        }
+      }, 300);
+    }, 2200);
+  }
+
+  function setTab(i){
+    for (let t = 1; t <= 4; t++){
+      document.getElementById('tab' + t).classList.remove('active');
+      document.getElementById('content' + t).style.display = 'none';
+    }
+    document.getElementById('tab' + i).classList.add('active');
+    document.getElementById('content' + i).style.display = 'block';
+  }
+
+  function toggle(id){
+    const el = document.getElementById(id);
+    if (!el) return;
+    const isOn = el.classList.toggle('on');
+    el.setAttribute('aria-pressed', isOn ? 'true' : 'false');
+    // mostrar/ocultar controle associado (se existir)
+    try {
+      const option = el.closest('.option');
+      if (option) {
+        const ctrl = option.querySelector('.option-control');
+        if (ctrl) ctrl.style.display = isOn ? 'flex' : 'none';
+      }
+    } catch(e) {}
+  }
+
+  function atualizarRange(rangeId, displayId) {
+    const r = document.getElementById(rangeId);
+    const d = document.getElementById(displayId);
+    if (!r || !d) return;
+    d.textContent = r.value;
+  }
+
+  function atualizarFOV(valor) {
+    document.getElementById('fovValue').textContent = valor + '°';
+    const emoji = document.getElementById('emojiFov');
+    if (!emoji) return;
+    // Mapear valor (0..360) para escala (0.6..2.0)
+    const minScale = 0.6;
+    const maxScale = 2.0;
+    const v = Number(valor);
+    const scale = minScale + (v / 360) * (maxScale - minScale);
+    emoji.style.transform = `scale(${scale.toFixed(2)})`;
+    // Ajustar cor para tom mais quente e intensidade conforme o FOV
+    // sepia dá tom quente, hue-rotate desloca levemente a cor, saturate e brightness aumentam intensidade
+    const minSepia = 0.0;
+    const maxSepia = 0.6;
+    const sepia = minSepia + (v / 360) * (maxSepia - minSepia);
+    const minHue = 0; // sem deslocamento
+    const maxHue = 22; // deslocar para tom mais quente
+    const hue = minHue + (v / 360) * (maxHue - minHue);
+    const minSat = 0.9;
+    const maxSat = 2.6;
+    const sat = minSat + (v / 360) * (maxSat - minSat);
+    const minBright = 0.95;
+    const maxBright = 1.45;
+    const bright = minBright + (v / 360) * (maxBright - minBright);
+    const opacity = 0.65 + (v / 360) * 0.4;
+    emoji.style.filter = `sepia(${sepia.toFixed(2)}) hue-rotate(${hue.toFixed(0)}deg) saturate(${sat.toFixed(2)}) brightness(${bright.toFixed(2)})`;
+    emoji.style.opacity = opacity.toFixed(2);
+
+    // Aplica efeito pulsante progressivo: ativa quando o tamanho passa de ~1.05
+    if (scale > 1.05) {
+      emoji.classList.add('pulse');
+      // acelerar o pulso conforme aumenta o FOV
+      const minDur = 0.45; // mais rápido
+      const maxDur = 1.2;  // mais lento
+      const dur = maxDur - (v / 360) * (maxDur - minDur);
+      emoji.style.animationDuration = `${dur.toFixed(2)}s`;
+    } else {
+      emoji.classList.remove('pulse');
+      emoji.style.animationDuration = '';
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', function() {
+    const targetSelect = document.getElementById('targetSelect');
+    if (targetSelect) {
+      targetSelect.addEventListener('change', function() {
+        const targetNames = { 'head': 'CABEÇA', 'neck': 'PESCOÇO', 'chest': 'PEITO' };
+        console.log('Alvo selecionado:', targetNames[this.value]);
+      });
+    }
+
+    document.querySelectorAll('.switch').forEach(s => {
+      s.setAttribute('role','button');
+      s.setAttribute('tabindex','0');
+      s.setAttribute('aria-pressed', s.classList.contains('on') ? 'true' : 'false');
+      s.addEventListener('keydown', (e) => {
+        if (e.key === ' ' || e.key === 'Enter') {
+          e.preventDefault();
+          toggle(s.id);
+        }
+      });
+    });
+  });
+
+  function abrirFreeFire() {
+    const n = document.getElementById('notify');
+
+    // Verifica se o usuário selecionou alguma opção
+    const switches = Array.from(document.querySelectorAll('.switch'));
+    const anySwitchOn = switches.some(s => s.classList.contains('on'));
+    const fovEl = document.getElementById('fov');
+    const fovChanged = fovEl && fovEl.value !== '75';
+
+    if (!anySwitchOn && !fovChanged) {
+      n.style.display = 'block';
+      n.textContent = 'Atenção: selecione pelo menos uma opção antes de injetar.';
+      n.style.background = 'rgba(255,230,230,0.95)';
+      n.style.color = '#700';
+      setTimeout(() => { n.style.display = 'none'; n.style.background = ''; n.style.color = ''; }, 3000);
+      return;
+    }
+
+    n.style.display = 'block';
+    n.textContent = 'Abrindo Free Fire...';
+    const freeFireLinks = [
+      'freefire://',
+      'intent://com.dts.freefireth#Intent;scheme=freefire;package=com.dts.freefireth;end',
+      'intent://com.dts.freefireth/com.dts.freefireth.FFMainActivity#Intent;scheme=freefire;package=com.dts.freefireth;end',
+      'com.dts.freefireth://',
+      'freefire://com.dts.freefireth'
+    ];
+    let opened = false;
+    for (let link of freeFireLinks) {
+      try {
+        const a = document.createElement('a');
+        a.href = link;
+        a.style.display = 'none';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        opened = true;
+        console.log('Tentando abrir com:', link);
+        break;
+      } catch (e) {
+        console.log('Erro com link:', link, e);
+      }
+    }
+    if (!opened) {
+      try {
+        window.location.href = 'freefire://';
+        opened = true;
+      } catch (e) {
+        console.log('Erro com window.location:', e);
+      }
+    }
+    setTimeout(() => {
+      if (!opened) {
+        n.textContent = 'Free Fire não encontrado. Abrindo Play Store...';
+        try {
+          window.open('market://details?id=com.dts.freefireth', '_blank');
+        } catch (e) {
+          window.open('https://play.google.com/store/apps/details?id=com.dts.freefireth', '_blank');
+          n.textContent = 'Abra o Free Fire manualmente';
+        }
+      }
+    }, 2000);
+    setTimeout(() => { n.style.display = 'none'; }, 4000);
+  }
+
+  // Funções do modal de confirmação
+  function confirmInject(){
+    const list = [];
+    const opts = [
+      {id:'swAimbot', name:'Aimbot'},
+      {id:'swNeck', name:'Facilidade de Cabeça'},
+      {id:'swRecoil', name:'NoRecoil', hasValue:true, rangeId:'recoilRange'},
+      {id:'swAuto', name:'Aumento de Precisão', hasValue:true, rangeId:'autoRange'},
+      {id:'swSens', name:'Aumento de Sensibilidade', hasValue:true, rangeId:'sensRange'},
+    ];
+
+    opts.forEach(o=>{
+      const sw = document.getElementById(o.id);
+      const on = sw && sw.classList.contains('on');
+      if(on){
+        if(o.hasValue){
+          const rv = document.getElementById(o.rangeId);
+          list.push(`<div><strong>${o.name}:</strong> ativado — intensidade ${rv?rv.value:0}/10</div>`);
+        } else {
+          list.push(`<div><strong>${o.name}:</strong> ativado</div>`);
+        }
+      } else {
+        list.push(`<div><strong>${o.name}:</strong> desativado</div>`);
+      }
+    });
+
+    const fov = document.getElementById('fov');
+    list.push(`<div><strong>FOV:</strong> ${fov?fov.value:120}°</div>`);
+    const target = document.getElementById('targetSelect');
+    list.push(`<div><strong>Alvo:</strong> ${target?target.value:'Normal'}</div>`);
+
+    const opt = document.getElementById('swOptimizer');
+    if(opt && opt.classList.contains('on')){
+      const device = localStorage.getItem('selectedDevice') || 'não selecionado';
+      list.push(`<div><strong>Otimização:</strong> ativada para ${device}</div>`);
+    } else {
+      list.push(`<div><strong>Otimização:</strong> desativada</div>`);
+    }
+
+    const confirmList = document.getElementById('confirmList');
+    confirmList.innerHTML = list.join('');
+    document.getElementById('confirmModal').style.display = 'flex';
+  }
+
+  function closeModal(){
+    document.getElementById('confirmModal').style.display = 'none';
+  }
+
+  function confirmInjection(){
+    closeModal();
+    abrirFreeFire();
+  }
+
+  // Funções do modal de dispositivo
+  function toggleOptimizer(){
+    const sw = document.getElementById('swOptimizer');
+    const isOn = sw.classList.toggle('on');
+    sw.setAttribute('aria-pressed', isOn ? 'true' : 'false');
+    if(isOn){
+      document.getElementById('deviceModal').style.display = 'flex';
+    } else {
+      localStorage.removeItem('selectedDevice');
+    }
+  }
+
+  function selectDevice(device){
+    localStorage.setItem('selectedDevice', device === 'android' ? 'Android' : 'iOS');
+    closeDeviceModal();
+  }
+
+  function closeDeviceModal(){
+    document.getElementById('deviceModal').style.display = 'none';
+  }
+
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Enter' && document.getElementById('loginSection').style.display !== 'none'){
+      verificarSenha();
+    }
+  });
+
+    // Canvas de linhas vermelhas (efeito de fundo solicitado)
+    const canvas = document.getElementById('rain');
+    const ctx = canvas.getContext('2d');
+    let W, H;
+    let particles = [];
+
+    function resizeCanvas() {
+      W = canvas.width = window.innerWidth;
+      H = canvas.height = window.innerHeight;
+      initParticles();
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function initParticles() {
+      particles = [];
+      // density based on viewport area (more particles for stronger network)
+      const area = W * H;
+      const count = Math.max(28, Math.min(220, Math.floor(area / 45000)));
+      for (let i = 0; i < count; i++) {
+        particles.push({
+          x: Math.random() * W,
+          y: Math.random() * H,
+          vx: (Math.random() - 0.5) * 1.4,
+          vy: (Math.random() - 0.5) * 1.4,
+          s: 1.6 + Math.random() * 3,
+          t: Math.random() * 1000
+        });
+      }
+    }
+
+    function updateParticles() {
+      for (const p of particles) {
+        // organic oscillation
+        p.t += 0.012 + Math.sin(p.t) * 0.002;
+        p.x += p.vx + Math.sin(p.t * 1.3) * 0.6;
+        p.y += p.vy + Math.cos(p.t * 1.1) * 0.6;
+        // wrap on edges for continuous flow
+        if (p.x < -30) p.x = W + 30;
+        if (p.x > W + 30) p.x = -30;
+        if (p.y < -30) p.y = H + 30;
+        if (p.y > H + 30) p.y = -30;
+      }
+    }
+
+    function drawNetwork() {
+      ctx.clearRect(0, 0, W, H);
+      // draw connecting lines (more connections, stronger glow)
+      const baseMax = Math.min(300, Math.max(140, (W + H) / 12));
+      const maxDist = baseMax;
+      const neighbors = 6; // connect to nearest neighbors
+      ctx.lineCap = 'round';
+      ctx.shadowColor = 'rgba(255,40,40,0.25)';
+      for (let i = 0; i < particles.length; i++) {
+        const a = particles[i];
+        const dists = [];
+        for (let j = 0; j < particles.length; j++) {
+          if (i === j) continue;
+          const b = particles[j];
+          const dx = a.x - b.x;
+          const dy = a.y - b.y;
+          const d = Math.hypot(dx, dy);
+          dists.push({ j, d, b });
+        }
+        dists.sort((p1, p2) => p1.d - p2.d);
+        for (let k = 0; k < Math.min(neighbors, dists.length); k++) {
+          const item = dists[k];
+          const b = item.b;
+          const d = item.d;
+          if (d < maxDist) {
+            const alpha = 0.26 * (1 - d / maxDist);
+            ctx.strokeStyle = `rgba(255,60,60,${alpha.toFixed(3)})`;
+            ctx.lineWidth = 1.6 * (1 - d / maxDist) + 0.4;
+            ctx.beginPath();
+            ctx.moveTo(a.x, a.y);
+            ctx.lineTo(b.x, b.y);
+            ctx.stroke();
+          }
+        }
+      }
+      ctx.shadowBlur = 14;
+      // draw triangular nodes on top
+      for (const p of particles) {
+        ctx.fillStyle = 'rgba(255,70,70,0.98)';
+        const size = p.s;
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y - size);
+        ctx.lineTo(p.x - size, p.y + size);
+        ctx.lineTo(p.x + size, p.y + size);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.shadowBlur = 0;
+    }
+
+    function animate() {
+      updateParticles();
+      drawNetwork();
+      requestAnimationFrame(animate);
+    }
+    animate();
+
+  let deferredPrompt;
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    setTimeout(() => {
+      if(deferredPrompt) {
+        alert('Para melhor experiência, adicione este app à sua tela inicial!\n\nNo Chrome: ⋮ → "Adicionar à tela inicial"\nNo Safari: 📤 → "Adicionar à tela de início"');
+      }
+    }, 3000);
+  });
+  window.addEventListener('appinstalled', () => {
+    console.log('App instalado com sucesso!');
+    deferredPrompt = null;
+  });
+</script>
+</body>
+</html>
